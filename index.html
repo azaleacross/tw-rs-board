@@ -119,8 +119,52 @@ button,input,select{font:inherit;color:inherit}
 
 /* ---------- 表格（桌機） ---------- */
 .grid{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}
-.scroll{overflow-x:auto}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:1300px}
+.scroll{overflow-x:auto;scrollbar-width:auto;scrollbar-color:var(--muted) var(--panel2)}
+.scroll::-webkit-scrollbar,.hbar::-webkit-scrollbar{height:12px}
+.scroll::-webkit-scrollbar-track,.hbar::-webkit-scrollbar-track{background:var(--panel2)}
+.scroll::-webkit-scrollbar-thumb,.hbar::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 75%,transparent);border-radius:6px;border:2px solid var(--panel2)}
+.scroll::-webkit-scrollbar-thumb:hover,.hbar::-webkit-scrollbar-thumb:hover{background:var(--ink2)}
+table{border-collapse:separate;border-spacing:0;width:100%}
+/* 表格上方的橫向捲軸（在固定的工具列裡，一直看得到） */
+.hrow{display:flex;align-items:center;gap:6px;padding:0 0 8px}
+.hrow[hidden]{display:none}
+.hbar{flex:1;min-width:0;overflow-x:scroll;overflow-y:hidden;height:14px;scrollbar-width:auto;scrollbar-color:var(--muted) var(--panel2);border-radius:7px;background:var(--panel2)}
+.hbar > div{height:1px}
+.hbtn{height:24px;min-width:34px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink2);font-size:13px;line-height:1}
+.hbtn:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+.hbtn:disabled{opacity:.35;cursor:default}
+.hrow .hint{font-size:11.5px;color:var(--muted);white-space:nowrap}
+/* 條件面板、欄位選擇 */
+.tbtn{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 10px;cursor:pointer;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tbtn:hover{background:var(--hover);color:var(--ink)}
+.tbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent-ink)}
+.cbadge{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;text-align:center;padding:0 5px}
+.cpanel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px 10px;margin:0 0 12px}
+.cpanel[hidden]{display:none}
+.cgrp{display:grid;grid-template-columns:52px 1fr;column-gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cgh{font-weight:650;font-size:12.5px;color:var(--ink2);padding-top:6px}
+.citems{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));column-gap:24px}
+.crow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:3px 0}
+.ct{min-width:180px;font-size:12.5px;color:var(--ink2)}
+.copts{display:inline-flex;flex-wrap:wrap;gap:4px}
+.copt{height:28px;min-width:48px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:12.5px;color:var(--ink2)}
+.copt:hover{border-color:var(--line2);color:var(--ink)}
+.copt.on{background:var(--accent-a);border-color:var(--accent);color:var(--accent-ink);font-weight:650}
+.cfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px}
+.cact{height:30px;padding:0 12px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:12.5px}
+.cact:disabled{opacity:.4;cursor:default}
+.cnote{font-size:11.5px}
+.cmine{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:10px;font-size:12px}
+.mchip{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.mchip button{background:var(--panel2);border:0;padding:4px 9px;cursor:pointer;font-size:12.5px}
+.mchip .mdel{color:var(--muted);border-left:1px solid var(--line)}
+.tab.mine{color:var(--accent-ink)}
+.colgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;padding:8px 0;font-size:12.5px}
+.colgrid label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.nhc,.rev{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.nhc small,.rev small{font-size:10.5px;color:var(--muted);font-weight:500}
+.rev b,.nhc b{font-weight:650;font-size:13px}
+.s1b{display:inline-block;font-size:10px;font-weight:700;padding:0 4px;border-radius:3px;background:var(--up);color:#fff;margin-left:4px;line-height:14px}
 .dlt{display:inline-block;min-width:44px;text-align:right;font-weight:600;font-size:12.5px}
 .dlt.big{font-weight:750}
 .kv .d{display:block;font-size:11px;font-weight:550;margin-top:1px;color:var(--muted)}
@@ -128,6 +172,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;min-width:1300px}
 thead th{position:sticky;top:var(--th-top,0px);z-index:5;background:var(--panel2);color:var(--muted);font-size:11.5px;font-weight:550;
   text-align:right;padding:0 10px;height:34px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
 thead tr.grp th{position:static;height:24px;cursor:default;font-size:11px;color:var(--muted);text-align:center;border-bottom:0;padding-top:4px}
+thead tr.grp th.stock{position:sticky;left:0;z-index:6}
 thead tr.grp th span{display:block;border-bottom:1px solid var(--line2);padding-bottom:3px;margin:0 4px}
 thead th:hover{color:var(--ink)}
 thead th.on{color:var(--accent-ink)}
@@ -234,7 +279,13 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   .search input{height:36px;font-size:15px}
   .filters .sel{width:100%;min-width:0;height:34px;padding:0 4px}
   .clear{grid-column:1 / -1;justify-self:start}
-  .count{display:none}
+  .count{grid-column:1 / -1;margin:0;justify-self:start}
+  .tbtn{width:100%;justify-content:center;height:34px}
+  #colbtn,#colbox{display:none}
+  .ct{min-width:0;width:100%}
+  .copt{height:34px;min-width:52px}
+  .cgrp{grid-template-columns:1fr}
+  .citems{grid-template-columns:1fr}
   .grid{display:none}
   .mlist{display:block;margin:0 -14px 12px;background:var(--panel)}
   .sheet{left:0;right:0;bottom:0;max-height:88vh;border-radius:16px 16px 0 0;transform:translateY(100%);border-top:1px solid var(--line)}
@@ -276,16 +327,27 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
       <select class="sel" id="amt" aria-label="20日均成交額">
         <option value="0">均額不限</option><option value="0.1">≥ 1千萬</option><option value="0.5">≥ 5千萬</option>
         <option value="1">≥ 1億</option><option value="5">≥ 5億</option></select>
+      <button class="tbtn" id="cbtn" type="button" aria-controls="cpanel" aria-expanded="false">條件</button>
+      <button class="tbtn" id="colbtn" type="button" aria-controls="colbox" aria-expanded="false">欄位</button>
+      <button class="tbtn" id="csvbtn" type="button" title="下載目前篩出的清單（全部欄位）">下載 CSV</button>
       <button class="clear" id="clear">清除篩選</button>
       <span class="count" id="count"></span>
     </div>
+    <div class="hrow" id="hrow" hidden>
+      <button class="hbtn" id="hleft" type="button" aria-label="表格往左捲">←</button>
+      <div class="hbar" id="hbar"><div id="hin"></div></div>
+      <button class="hbtn" id="hright" type="button" aria-label="表格往右捲">→</button>
+      <span class="hint">表格往右還有欄位</span>
+    </div>
   </div>
+  <div class="cpanel" id="cpanel" hidden></div>
+  <div class="cpanel" id="colbox" hidden></div>
 
   <div class="grid">
     <div class="scroll" id="scroll">
       <table>
         <thead>
-          <tr class="grp"><th colspan="6"></th><th colspan="3"><span>相對強度 RS（1~99）</span></th><th colspan="2"><span>短 RS 變化</span></th><th colspan="4"><span>趨勢 R²（+ 順漲／− 順跌）</span></th><th></th></tr>
+          <tr class="grp" id="thgrp"></tr>
           <tr id="thead"></tr>
         </thead>
         <tbody id="tbody"></tbody>
@@ -307,6 +369,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
 <div class="scrim" id="scrim"></div>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="個股詳情"></aside>
 
+<script src="rsfilter.js"></script>
 <script>
 (() => {
   "use strict";
@@ -335,31 +398,49 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
      d: "R² 60 ≥ 0.8 且 R² 120 ≥ 0.5：漲得又直又穩，回檔小"},
     {k: "weak",  t: "弱勢股",     f: r => r.rs_s <= 10 && r.rs_q <= 20, s: "rs_s", dir: "asc",
      d: "短 RS ≤ 10 且季 RS ≤ 20：短期與中期都在全市場最弱的一群"},
+    {k: "s1sig", t: "S1 今天的訊號", f: r => r.hl >= 250 && r.rev_ok === true && r.amt >= 1, s: "rev_yoy",
+     d: "收盤創 250 日新高＋S1 營收條件（最新可用月營收年增 > 30% 且是 12 個月新高）＋20 日均額 ≥ 1 億。近似 S1 的進場條件，沒算上市日數與處置股，也不代表策略一定會買"},
+    {k: "s1watch", t: "S1 觀察清單", f: r => r.nh_days != null && r.nh_days <= 19 && r.p_rs_s != null && r.p_rs_s >= 0.7, s: "rs_s",
+     d: "近 20 個交易日內曾創 250 日新高，而且短 RS 在「均額 ≥ 0.5 億、收盤 ≥ 10 元」的股票裡排前 30%"},
+    {k: "s1near", t: "差一步", f: r => r.rev_ok === true && r.nh_days != null && r.nh_days >= 1 && r.nh_days <= 19
+       && r.dist_hi != null && r.dist_hi >= -5 && r.amt >= 1, s: "dist_hi",
+     d: "營收已符合 S1，近 20 天創過 250 日新高但今天沒有，離一年高點 5% 以內、均額 ≥ 1 億：只差股價再創新高"},
   ];
   const TABMAP = Object.fromEntries(TABS.map(t => [t.k, t]));
 
   // ---------- 表格欄位 ----------
   const COLS = [
-    {k: "code",   t: "股票",     l: true, cls: "stock", text: true},
-    {k: "ind",    t: "產業",     l: true, text: true},
-    {k: "spark",  t: "60 日走勢", l: true, nosort: true},
-    {k: "close",  t: "收盤"},
-    {k: "chg",    t: "漲跌幅"},
-    {k: "amt",    t: "均額"},
-    {k: "rs_s",   t: "短RS"},
-    {k: "rs_q",   t: "季RS"},
-    {k: "rs_y",   t: "年RS"},
-    {k: "ds1",    t: "1日"},
-    {k: "ds5",    t: "5日"},
-    {k: "r2_10",  t: "R² 10"},
-    {k: "r2_20",  t: "R² 20"},
-    {k: "r2_60",  t: "R² 60"},
-    {k: "r2_120", t: "R² 120"},
-    {k: "hl",     t: "創新高／低"},
+    {k: "code",   t: "股票",     l: true, cls: "stock", text: true, fixed: true,
+     td: r => `<td class="l stock"><div class="stockcell">${starBtn(r)}<div class="sname"><b>${esc(r.name)}${warn(r)}</b><span>${r.code}${mkTag(r)}</span></div></div></td>`},
+    {k: "ind",    t: "產業",     l: true, text: true, td: r => `<td class="l ind">${esc(r.ind)}</td>`},
+    {k: "spark",  t: "60 日走勢", l: true, nosort: true, td: r => `<td class="l">${spark(r.spark)}</td>`},
+    {k: "close",  t: "收盤", td: r => `<td class="px">${fmt(r.close, pxd(r.close))}</td>`},
+    {k: "chg",    t: "漲跌幅", td: r => `<td>${chgTxt(r.chg)}</td>`},
+    {k: "amt",    t: "均額", td: r => `<td class="ind">${amtTxt(r.amt)}</td>`},
+    {k: "hl",     t: "創新高／低", td: r => `<td>${hlTxt(r.hl)}</td>`},
+    {k: "dist_hi", t: "距一年高點", td: r => `<td>${distTxt(r.dist_hi)}</td>`},
+    {k: "nh20",   t: "近20天創高", lt: "近 20 天創 250 日新高（次數、最近一次）", td: r => `<td>${nhTxt(r)}</td>`},
+    {k: "rev_yoy", t: "營收年增", lt: "營收年增（S1 營收條件）", td: r => `<td>${revTxt(r)}</td>`},
+    {k: "rs_s",   t: "短RS", g: "rs", td: r => `<td>${rsTxt(r.rs_s)}</td>`},
+    {k: "rs_q",   t: "季RS", g: "rs", td: r => `<td>${rsTxt(r.rs_q)}</td>`},
+    {k: "rs_y",   t: "年RS", g: "rs", td: r => `<td>${rsTxt(r.rs_y)}</td>`},
+    {k: "ds1",    t: "1日", lt: "短 RS 1 日變化", g: "ds", td: r => `<td>${dltTxt(r.ds1)}</td>`},
+    {k: "ds5",    t: "5日", lt: "短 RS 5 日變化", g: "ds", td: r => `<td>${dltTxt(r.ds5)}</td>`},
+    ...[10, 20, 60, 120].map(n => ({k: `r2_${n}`, t: `R² ${n}`, g: "r2", td: r => `<td>${r2Txt(r["r2_" + n])}</td>`})),
   ];
+  const GRP = {rs: "相對強度 RS（1~99）", ds: "短 RS 變化", r2: "趨勢 R²（+ 順漲／− 順跌）"};
+  // CSV：不管欄位怎麼選，一律輸出全部欄位
+  const CSV_COLS = [["code", "代號"], ["name", "名稱"], ["mkt", "市場"], ["ind", "產業"], ["close", "收盤"], ["chg", "漲跌幅%"],
+    ["amt", "20日均額(億)"], ["hl", "創新高低(日)"], ["dist_hi", "距一年高點%"], ["nh_days", "距上次創250日新高(交易日)"], ["nh20", "近20天創250日新高次數"],
+    ["rev_ym", "營收月份"], ["rev_yoy", "營收年增%"], ["rev_hi12", "營收12個月新高"], ["rev_ok", "S1營收條件"],
+    ["rs_s", "短RS"], ["rs_q", "季RS"], ["rs_y", "年RS"], ["p_rs_s", "短RS範圍內百分位"], ["p_rs_q", "季RS範圍內百分位"],
+    ["ds1", "短RS1日變化"], ["ds5", "短RS5日變化"], ["r2_10", "R²10"], ["r2_20", "R²20"], ["r2_60", "R²60"], ["r2_120", "R²120"]]
+    .map(([k, t]) => ({t, v: r => r[k]}));
   const MOBILE_METRICS = {rs_s: "短 RS", ds1: "短RS±1日", ds5: "短RS±5日", rs_q: "季 RS", rs_y: "年 RS", hl: "新高低", r2_20: "R² 20", r2_60: "R² 60",
-    r2_120: "R² 120", r2_10: "R² 10", amt: "均額", close: "收盤"};
+    r2_120: "R² 120", r2_10: "R² 10", amt: "均額", close: "收盤", dist_hi: "距一年高", nh20: "20天創高", rev_yoy: "營收年增"};
   const PAGE = 100;
+  let hsync = () => {};
+  const CP = RSF.colPicker($("colbtn"), $("colbox"), "rs-hidecols", COLS, () => { apply(); setOffsets(); });
 
   // ---------- 狀態（同步到網址 #，複製網址給朋友就是同一個畫面） ----------
   // 預設排序：手機版面小，優先看反應最快的短 RS；桌機欄位都看得到，用年 RS 排
@@ -398,8 +479,9 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
     st.s = h.get("s") || (TABMAP[st.v].s || DEF()); st.d = h.get("d") || (TABMAP[st.v].dir || "desc");
     st.mm = MOBILE_METRICS[h.get("mm")] ? h.get("mm") : (MOBILE_METRICS[st.s] ? st.s : DEF());
     st.hm = h.get("hm") === "chg" ? "chg" : "lvl";
+    RSF.readHash(h);
   };
-  const writeHash = () => {
+  const hashStr = () => {
     const h = new URLSearchParams();
     if (st.v !== "all") h.set("v", st.v); if (st.q) h.set("q", st.q); if (st.mkt) h.set("m", st.mkt);
     if (st.ind) h.set("i", st.ind); if (st.amt !== "0") h.set("a", st.amt);
@@ -407,9 +489,14 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
     if (st.s !== (t.s || DEF())) h.set("s", st.s); if (st.d !== (t.dir || "desc")) h.set("d", st.d);
     if (st.mm !== DEF() && st.mm !== st.s) h.set("mm", st.mm);
     if (st.hm !== "lvl") h.set("hm", st.hm);
-    const s = h.toString();
-    history.replaceState(null, "", s ? "#" + s : location.pathname + location.search);
+    RSF.writeHash(h);
+    return h.toString();
   };
+  const writeHash = () => { const s = hashStr(); history.replaceState(null, "", s ? "#" + s : location.pathname + location.search); };
+  function loadHash(s){
+    history.replaceState(null, "", s ? "#" + s : location.pathname + location.search);
+    readHash(); syncControls(); RSF.renderPanel(); apply();
+  }
 
   // ---------- 小元件 ----------
   function decode(s){ return s ? [...s].map(c => c === "~" ? null : ALPHA.indexOf(c)) : []; }
@@ -441,6 +528,13 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   const chgTxt = v => v == null ? "–" : `<span class="chg ${cls(v)}">${sgn(v)}${v.toFixed(2)}%</span>`;
   const warn = r => (r.flag & 1) ? `<span class="warn" title="近一年有單日漲跌超過 11%（興櫃期／新上市／減資），長天期報酬含無漲跌幅限制的行情">⚠</span>` : "";
   const mkTag = r => `<span class="mk">${r.mkt}</span>`;
+  const distTxt = v => v == null ? `<span class="mut">–</span>`
+    : `<span class="${v >= -5 ? "up" : v <= -30 ? "mut" : ""}" style="font-weight:600">${v === 0 ? "0" : v.toFixed(1)}%</span>`;
+  const nhAgo = r => r.nh_days == null ? "250 天內沒有" : r.nh_days === 0 ? "今天創" : `${r.nh_days} 天前`;
+  const nhTxt = r => r.nh20 == null && r.nh_days == null ? `<span class="mut">–</span>`
+    : `<span class="nhc" title="最近一次創 250 日新高：${nhAgo(r)}"><b class="${r.nh20 ? "up" : "mut"}">${r.nh20 ?? "–"} 次</b><small>${nhAgo(r)}</small></span>`;
+  const revTxt = r => r.rev_yoy == null ? `<span class="mut">–</span>`
+    : `<span class="rev" title="${esc(r.rev_ym || "")} 營收年增 ${sgn(r.rev_yoy)}${r.rev_yoy}%${r.rev_hi12 ? "，12 個月新高" : ""}${r.rev_ok ? "，符合 S1 營收條件" : ""}"><b class="${r.rev_yoy > 0 ? "up" : r.rev_yoy < 0 ? "dn" : ""}">${sgn(r.rev_yoy)}${Math.abs(r.rev_yoy) >= 1000 ? Math.round(r.rev_yoy).toLocaleString() : r.rev_yoy.toFixed(0)}%${r.rev_ok ? '<span class="s1b">S1</span>' : ""}</b><small>${r.rev_ym ? +r.rev_ym.slice(5) + " 月" : ""}${r.rev_hi12 ? "・12 月高" : ""}</small></span>`;
 
   // ---------- 市場概況 ----------
   function renderOverview(){
@@ -510,8 +604,9 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
     const q = st.q.trim().toLowerCase(), minAmt = parseFloat(st.amt) || 0;
     return (!q || r.code.startsWith(q) || r.name.toLowerCase().includes(q)) &&
       (!st.mkt || r.mkt === st.mkt) && (!st.ind || r.ind === st.ind) &&
-      (!minAmt || (r.amt != null && r.amt >= minAmt));
+      (!minAmt || (r.amt != null && r.amt >= minAmt)) && RSF.test(r);
   }
+  const anyFilter = () => !!(st.q || st.mkt || st.ind || st.amt !== "0" || RSF.count());
   function updateCounts(base){
     base = base || ALL.filter(baseFilter);
     TABS.forEach(t => { const el = document.querySelector(`.tab[data-v="${t.k}"] .cnt`); if (el) el.textContent = base.filter(t.f).length; });
@@ -531,32 +626,22 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
     });
     shown = 0;
     $("tbody").innerHTML = ""; $("mrows").innerHTML = "";
-    $("count").textContent = `${view.length.toLocaleString()} 檔`;
-    $("clear").classList.toggle("show", !!(st.q || st.mkt || st.ind || st.amt !== "0"));
+    $("count").textContent = `符合 ${view.length.toLocaleString()} 檔`;
+    $("clear").classList.toggle("show", anyFilter());
     if (!view.length){
       const msg = st.v === "watch" && !WATCH.size
         ? `<div class="empty">還沒有自選股。點股票名稱左邊的 ☆ 就能加入，只會存在這台裝置的瀏覽器裡。</div>`
-        : `<div class="empty">沒有符合條件的股票${(st.q || st.mkt || st.ind || st.amt !== "0") ? "，試試清除篩選" : ""}</div>`;
-      $("tbody").innerHTML = `<tr><td colspan="${COLS.length}" style="height:auto">${msg}</td></tr>`;
+        : `<div class="empty">沒有符合條件的股票${anyFilter() ? "，試試清除篩選" : ""}</div>`;
+      $("tbody").innerHTML = `<tr><td colspan="${COLS.filter(CP.visible).length}" style="height:auto">${msg}</td></tr>`;
       $("mrows").innerHTML = msg;
     }
-    renderHead(); more(); writeHash();
+    renderHead(); more(); writeHash(); hsync();
     document.querySelectorAll(".tile").forEach(el => el.classList.toggle("on", el.dataset.ind === st.ind));
   }
 
   // ---------- 繪製列 ----------
   function rowHTML(r, i){
-    return `<tr data-i="${i}">
-      <td class="l stock"><div class="stockcell">${starBtn(r)}<div class="sname"><b>${esc(r.name)}${warn(r)}</b><span>${r.code}${mkTag(r)}</span></div></div></td>
-      <td class="l ind">${esc(r.ind)}</td>
-      <td class="l">${spark(r.spark)}</td>
-      <td class="px">${fmt(r.close, pxd(r.close))}</td>
-      <td>${chgTxt(r.chg)}</td>
-      <td class="ind">${amtTxt(r.amt)}</td>
-      <td>${rsTxt(r.rs_s)}</td><td>${rsTxt(r.rs_q)}</td><td>${rsTxt(r.rs_y)}</td>
-      <td>${dltTxt(r.ds1)}</td><td>${dltTxt(r.ds5)}</td>
-      <td>${r2Txt(r.r2_10)}</td><td>${r2Txt(r.r2_20)}</td><td>${r2Txt(r.r2_60)}</td><td>${r2Txt(r.r2_120)}</td>
-      <td>${hlTxt(r.hl)}</td></tr>`;
+    return `<tr data-i="${i}">${COLS.filter(CP.visible).map(c => c.td(r)).join("")}</tr>`;
   }
   function metricTxt(r){
     const k = st.mm, v = r[k];
@@ -566,6 +651,9 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
     if (k === "hl") return !v ? `<span class="mut">–</span>` : `<span class="${v > 0 ? "up" : "dn"}">${v > 0 ? "高" : "低"}${Math.abs(v)}</span>`;
     if (k === "amt") return `<span style="font-size:13px">${amtTxt(v)}</span>`;
     if (k === "close") return fmt(v, pxd(v));
+    if (k === "dist_hi") return distTxt(v);
+    if (k === "nh20") return nhTxt(r);
+    if (k === "rev_yoy") return revTxt(r);
     return v ?? "–";
   }
   function mrowHTML(r, i){
@@ -586,7 +674,11 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   mq.addEventListener("change", () => { apply(); setOffsets(); });
 
   function renderHead(){
-    $("thead").innerHTML = COLS.map(c => {
+    const vis = COLS.filter(CP.visible);
+    const grp = [];
+    vis.forEach(c => { const g = c.fixed ? "_fixed" : c.g || ""; if (grp.length && grp[grp.length - 1].g === g) grp[grp.length - 1].n++; else grp.push({g, n: 1}); });
+    $("thgrp").innerHTML = grp.map(x => x.g === "_fixed" ? `<th class="stock" colspan="${x.n}"></th>` : `<th colspan="${x.n}">${x.g ? `<span>${GRP[x.g]}</span>` : ""}</th>`).join("");
+    $("thead").innerHTML = vis.map(c => {
       const on = c.k === st.s;
       return `<th class="${c.l ? "l " : ""}${c.cls || ""}${on ? " on" : ""}" ${c.nosort ? "" : `data-k="${c.k}"`} ${c.nosort ? 'style="cursor:default"' : ""}>${c.t}<span class="ar">${on ? (st.d === "asc" ? "▲" : "▼") : ""}</span></th>`;
     }).join("");
@@ -619,6 +711,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
       <div class="chart">${spark(r.spark, w, 110, true)}<div class="cap"><span>60 個交易日前</span><span>${DATA.date}</span></div></div>
       <div class="kv">${box("短 RS", rsv(r.rs_s), dd(r.ds1, r.ds5))}${box("季 RS", rsv(r.rs_q), dd(r.dq1, r.dq5))}${box("年 RS", rsv(r.rs_y), dd(r.dy1, r.dy5))}</div>
       <div class="kv four">${box("R² 10", r2v(r.r2_10))}${box("R² 20", r2v(r.r2_20))}${box("R² 60", r2v(r.r2_60))}${box("R² 120", r2v(r.r2_120))}</div>
+      <div class="kv" style="padding-top:0">${box("距一年高點", distTxt(r.dist_hi))}${box("近 20 天創高", nhTxt(r))}${box("營收年增", revTxt(r))}</div>
       ${(r.flag & 1) ? `<p class="note">⚠ 近一年有單日漲跌超過 11% 的交易日（興櫃期、新上市前 5 日或減資換股），長天期報酬含沒有漲跌幅限制的行情。</p>` : ""}
       <div class="links"><a class="pri" href="${tv}" target="_blank" rel="noopener">TradingView 線圖</a><a href="${yh}" target="_blank" rel="noopener">Yahoo 股市</a></div>`;
     showSheet();
@@ -635,6 +728,10 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
         <dt>R²</dt><dd>對數收盤價對時間做線性回歸的 R²，代表走勢有多「直」。乘上斜率正負號：+0.9 是很順的上漲、−0.9 是很順的下跌、接近 0 是盤整或亂跳。</dd>
         <dt>創新高／低</dt><dd>「新高 87」代表收盤創近 87 個交易日新高，「新低 30」代表創 30 日新低，最多算到 250 日（約一年）。</dd>
         <dt>均額</dt><dd>近 20 日平均成交金額。</dd>
+        <dt>距一年高點</dt><dd>收盤（還原）距近 250 個交易日最高收盤的百分比，0 代表今天就是最高。</dd>
+        <dt>近 20 天創高</dt><dd>近 20 個交易日內收盤創 250 日新高的次數，下面一行是最近一次是幾個交易日前（250 天內沒有就寫沒有）。</dd>
+        <dt>營收年增</dt><dd>最新一個可用的月營收年增率。可用日 = 次月 10 日與公司公布日取晚的那天，只用當天收盤前已經可用的。標「12 月高」是近 12 個月最高；紅色「S1」= 年增 &gt; 30% 而且是 12 個月新高（S1 營收條件）。</dd>
+        <dt>條件</dt><dd>「條件」按鈕打開篩選面板：新高、RS、R²、營收，每個條件都要同時符合。「在範圍內前 X%」只在 20 日均額 ≥ 0.5 億且收盤 ≥ 10 元的股票裡排。條件會寫進網址，可以加書籤；也可以「存成我的清單」放在分頁列（只存在這台裝置）。「下載 CSV」下載目前篩出的清單。</dd>
         <dt>產業強弱</dt><dd>「強度」：產業內個股短 RS 的中位數，50 是全市場中間值，越紅越強、越綠越弱。「轉強」：產業內個股短 RS 5 日變化的中位數，看哪些族群這週正在變強或變弱。右上角數字是該產業檔數。</dd>
         <dt>★ 自選</dt><dd>點股票名稱左邊的星號加入自選，存在這台裝置的瀏覽器裡，換手機或電腦要重新標。</dd>
         ${TABS.filter(t => t.d).map(t => `<dt>${t.t}</dt><dd>${t.d}</dd>`).join("")}
@@ -679,6 +776,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   $("mrows").addEventListener("click", rowClick);
   $("tabs").addEventListener("click", e => {
     const b = e.target.closest(".tab"); if (!b) return;
+    if (b.dataset.mine != null) { const h = RSF.mineHash(+b.dataset.mine); if (h != null) loadHash(h); track("mylist"); return; }
     st.v = b.dataset.v; const t = TABMAP[st.v];
     st.s = t.s || DEF(); st.d = t.dir || "desc"; if (MOBILE_METRICS[st.s]) st.mm = st.s;
     document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === b));
@@ -694,7 +792,10 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   $("mkt").addEventListener("change", e => { st.mkt = e.target.value; apply(); });
   $("ind").addEventListener("change", e => { st.ind = e.target.value; apply(); });
   $("amt").addEventListener("change", e => { st.amt = e.target.value; apply(); });
-  $("clear").addEventListener("click", () => { st.q = st.mkt = st.ind = ""; st.amt = "0"; syncControls(); apply(); });
+  $("clear").addEventListener("click", () => { st.q = st.mkt = st.ind = ""; st.amt = "0"; RSF.clear(); RSF.renderPanel(); syncControls(); apply(); });
+  $("csvbtn").addEventListener("click", () => {
+    RSF.csv(view, CSV_COLS, `rs_${DATA ? DATA.date : ""}_${st.v}.csv`); track("csv");
+  });
   $("helpBtn").addEventListener("click", openHelp);
 
   const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
@@ -708,8 +809,11 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   });
   paintTheme();
 
+  RSF.init({panel: $("cpanel"), btn: $("cbtn"), onChange: () => apply(), hashString: hashStr, loadHash, renderTabs});
+  hsync = RSF.hscroll({scroll: $("scroll"), row: $("hrow"), bar: $("hbar"), inner: $("hin"), left: $("hleft"), right: $("hright")});
   new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) more(); }, {rootMargin: "800px"}).observe($("sentinel"));
   function setOffsets(){
+    hsync();
     const top = document.querySelector(".top").offsetHeight, tb = $("toolbar").offsetHeight;
     document.documentElement.style.setProperty("--th-top", "0px");
     document.documentElement.style.setProperty("--mh-top", (mq.matches ? top : top + tb) + "px");
@@ -718,9 +822,15 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
     if (!mq.matches && !need) { sc.style.overflowX = "visible"; $("scroll").parentElement.style.overflow = "visible";
       document.documentElement.style.setProperty("--th-top", (top + tb) + "px"); }
     else { sc.style.overflowX = "auto"; }
+    hsync();
   }
   addEventListener("resize", setOffsets);
 
+  function renderTabs(){
+    $("tabs").innerHTML = TABS.map(t => `<button class="tab" role="tab" data-v="${t.k}" aria-selected="${t.k === st.v}" ${t.d ? `title="${esc(t.d)}"` : ""}>${t.t}<span class="cnt num"></span></button>`).join("")
+      + RSF.mineTabs();
+    if (ALL.length) updateCounts();
+  }
   function syncControls(){
     $("q").value = st.q; $("mkt").value = st.mkt; $("amt").value = st.amt; $("ind").value = st.ind;
     document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x.dataset.v === st.v));
@@ -740,10 +850,10 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
           ? `<span class="pill ed fast" title="收盤後用永豐即時報價算的快速版，資料時間 ${esc(String(d.data_at || "").replace("T", " ").slice(0, 16))}；晚上官方資料進來後換成正式版">快速版 ${esc(String(d.data_at || "").slice(11, 16))}</span>`
           : d.edition === "official"
             ? `<span class="pill ed" title="官方收盤資料算的正式版，產生時間 ${esc(String(d.data_at || ""))}">正式版</span>` : "");
-      $("tabs").innerHTML = TABS.map(t => `<button class="tab" role="tab" data-v="${t.k}" aria-selected="false" ${t.d ? `title="${esc(t.d)}"` : ""}>${t.t}<span class="cnt num"></span></button>`).join("");
+      renderTabs();
       const inds = [...new Set(ALL.map(r => r.ind).filter(Boolean))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
       $("ind").insertAdjacentHTML("beforeend", inds.map(x => `<option>${esc(x)}</option>`).join(""));
-      readHash(); syncControls(); renderOverview(); renderHeat(); apply(); setOffsets();
+      readHash(); syncControls(); RSF.renderPanel(); renderOverview(); renderHeat(); apply(); setOffsets();
     })
     .catch(err => { $("overview").innerHTML = `<div class="card" style="grid-column:1/-1">資料載入失敗，請稍後重新整理（${esc(err.message)}）</div>`; });
 })();
