@@ -460,15 +460,17 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
      d: "R² 60 ≥ 0.8 且 R² 120 ≥ 0.5：漲得又直又穩，回檔小"},
     {k: "weak",  t: "弱勢股",     f: r => r.rs_s <= 10 && r.rs_q <= 20, s: "rs_s", dir: "asc",
      d: "短 RS ≤ 10 且季 RS ≤ 20：短期與中期都在全市場最弱的一群"},
-    {k: "s1sig", t: "今日新高＋營收成長", f: r => r.hl >= 250 && r.rev_ok === true && r.amt >= 1, s: "rev_yoy",
+    {k: "s1sig", hide: true, t: "今日新高＋營收成長", f: r => r.hl >= 250 && r.rev_ok === true && r.amt >= 1, s: "rev_yoy",
      d: "收盤創 250 日新高、最新可用月營收年增 > 30% 且為 12 個月新高、20 日均額 ≥ 1 億"},
-    {k: "s1watch", t: "近期新高＋短線強勢", f: r => r.nh_days != null && r.nh_days <= 19 && r.p_rs_s != null && r.p_rs_s >= 0.7, s: "rs_s",
+    {k: "s1watch", hide: true, t: "近期新高＋短線強勢", f: r => r.nh_days != null && r.nh_days <= 19 && r.p_rs_s != null && r.p_rs_s >= 0.7, s: "rs_s",
      d: "近 20 個交易日內曾創 250 日新高，而且短 RS 在「均額 ≥ 0.5 億、收盤 ≥ 10 元」的股票裡排前 30%"},
-    {k: "s1near", t: "營收成長、接近新高", f: r => r.rev_ok === true && r.nh_days != null && r.nh_days >= 1 && r.nh_days <= 19
+    {k: "s1near", hide: true, t: "營收成長、接近新高", f: r => r.rev_ok === true && r.nh_days != null && r.nh_days >= 1 && r.nh_days <= 19
        && r.dist_hi != null && r.dist_hi >= -5 && r.amt >= 1, s: "dist_hi",
      d: "最新可用月營收年增 > 30% 且為 12 個月新高、近 20 個交易日內曾創 250 日新高但今天沒有、距一年高點 5% 以內、20 日均額 ≥ 1 億"},
   ];
   const TABMAP = Object.fromEntries(TABS.map(t => [t.k, t]));
+  // hide: true 的分頁不在公開版顯示（分頁列、說明、網址都進不去）；代號保留給工作台測試
+  const SHOWN = TABS.filter(t => !t.hide);
 
   // ---------- 表格欄位 ----------
   const COLS = [
@@ -505,8 +507,8 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   const CP = RSF.colPicker($("colbtn"), $("colbox"), "rs-hidecols", COLS, () => { apply(); setOffsets(); });
 
   // ---------- 狀態（同步到網址 #，複製網址給朋友就是同一個畫面） ----------
-  // 預設排序：手機版面小，優先看反應最快的短 RS；桌機欄位都看得到，用年 RS 排
-  const DEF = () => matchMedia("(max-width: 760px)").matches ? "rs_s" : "rs_y";
+  // 預設排序：手機、桌機一律用反應最快的短 RS
+  const DEF = () => "rs_s";
   const st = {v: "all", q: "", mkt: "", ind: "", amt: "0", s: DEF(), d: "desc", mm: DEF(), hm: "lvl"};
 
   // ---------- 自選股：存在這台裝置的瀏覽器（localStorage），不需要登入 ----------
@@ -536,7 +538,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
 
   const readHash = () => {
     const h = new URLSearchParams(location.hash.slice(1));
-    st.v = TABMAP[h.get("v")] ? h.get("v") : "all";
+    st.v = TABMAP[h.get("v")] && !TABMAP[h.get("v")].hide ? h.get("v") : "all";
     st.q = h.get("q") || ""; st.mkt = h.get("m") || ""; st.ind = h.get("i") || ""; st.amt = h.get("a") || "0";
     st.s = h.get("s") || (TABMAP[st.v].s || DEF()); st.d = h.get("d") || (TABMAP[st.v].dir || "desc");
     st.mm = MOBILE_METRICS[h.get("mm")] ? h.get("mm") : (MOBILE_METRICS[st.s] ? st.s : DEF());
@@ -671,7 +673,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   const anyFilter = () => !!(st.q || st.mkt || st.ind || st.amt !== "0" || RSF.count());
   function updateCounts(base){
     base = base || ALL.filter(baseFilter);
-    TABS.forEach(t => { const el = document.querySelector(`.tab[data-v="${t.k}"] .cnt`); if (el) el.textContent = base.filter(t.f).length; });
+    SHOWN.forEach(t => { const el = document.querySelector(`.tab[data-v="${t.k}"] .cnt`); if (el) el.textContent = base.filter(t.f).length; });
   }
   function apply(){
     const base = ALL.filter(baseFilter);
@@ -796,7 +798,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
         <dt>條件</dt><dd>「條件」按鈕打開篩選面板：新高、RS、R²、營收，每個條件都要同時符合。「在範圍內前 X%」只在 20 日均額 ≥ 0.5 億且收盤 ≥ 10 元的股票裡排。條件會寫進網址，可以加書籤；也可以「存成我的清單」放在分頁列（只存在這台裝置）。「下載 CSV」下載目前篩出的清單。</dd>
         <dt>產業強弱</dt><dd>「強度」：產業內個股短 RS 的中位數，50 是全市場中間值，越紅越強、越綠越弱。「轉強」：產業內個股短 RS 5 日變化的中位數，看哪些族群這週正在變強或變弱。右上角數字是該產業檔數。</dd>
         <dt>★ 自選</dt><dd>點股票名稱左邊的星號加入自選，存在這台裝置的瀏覽器裡，換手機或電腦要重新標。</dd>
-        ${TABS.filter(t => t.d).map(t => `<dt>${t.t}</dt><dd>${t.d}</dd>`).join("")}
+        ${SHOWN.filter(t => t.d).map(t => `<dt>${t.t}</dt><dd>${t.d}</dd>`).join("")}
         <dt>⚠ 標記</dt><dd>近一年有單日漲跌超過 11% 的交易日，通常是興櫃轉上櫃前的興櫃期、新上市前 5 日或減資換股。</dd>
         <dt>範圍</dt><dd>上市櫃普通股，排除 ETF、權證、特別股、存託憑證；當日未成交的股票不列入。</dd>
       </dl>`;
@@ -889,7 +891,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   addEventListener("resize", setOffsets);
 
   function renderTabs(){
-    $("tabs").innerHTML = TABS.map(t => `<button class="tab" role="tab" data-v="${t.k}" aria-selected="${t.k === st.v}" ${t.d ? `title="${esc(t.d)}"` : ""}>${t.t}<span class="cnt num"></span></button>`).join("")
+    $("tabs").innerHTML = SHOWN.map(t => `<button class="tab" role="tab" data-v="${t.k}" aria-selected="${t.k === st.v}" ${t.d ? `title="${esc(t.d)}"` : ""}>${t.t}<span class="cnt num"></span></button>`).join("")
       + RSF.mineTabs();
     if (ALL.length) updateCounts();
   }
