@@ -4,7 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>台股 RS 強勢股雷達</title>
-<meta name="description" content="全台股上市櫃普通股的短期／季／年相對強度（RS）、趨勢 R² 與創 N 日新高新低，每個交易日收盤後更新。">
+<meta name="description" content="台股 RS 強勢股雷達｜免登入、免費、每天收盤後自動更新，快速篩選強勢產業與高成交均額的動能股。">
+<link rel="canonical" href="https://azaleacross.github.io/tw-rs-board/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://azaleacross.github.io/tw-rs-board/">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="台股 RS 強勢股雷達">
+<meta property="og:title" content="台股 RS 強勢股雷達">
+<meta property="og:description" content="台股 RS 強勢股雷達｜免登入、免費、每天收盤後自動更新，快速篩選強勢產業與高成交均額的動能股。">
+<meta property="og:image" content="https://azaleacross.github.io/tw-rs-board/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="台股 RS 強勢股雷達手機版畫面">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="台股 RS 強勢股雷達">
+<meta name="twitter:description" content="台股 RS 強勢股雷達｜免登入、免費、每天收盤後自動更新，快速篩選強勢產業與高成交均額的動能股。">
+<meta name="twitter:image" content="https://azaleacross.github.io/tw-rs-board/og.png">
 <meta name="theme-color" content="#0b0e13">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232962ff'/%3E%3Cpath d='M7 22l6-7 5 4 7-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>
@@ -22,23 +37,33 @@
   --accent:#2962ff; --accent-a:rgba(41,98,255,.16); --accent-ink:#8fb0ff;
   --warn:#f0a83a;
   --shadow:0 8px 32px rgba(0,0,0,.45);
+  /* 白字實心底（標籤、漲跌幅膠囊）至少 4.5:1；輸入框邊框至少 3:1 */
+  --up-solid:#de2b3a; --dn-solid:#12806c; --flat-solid:#646c7a; --on-solid:#fff;
+  --field-edge:#5d6675; --star:#f5b301; --star-a:rgba(245,179,1,.4); --scrim:rgba(0,0,0,.45);
 }
 :root[data-theme="light"]{
   color-scheme: light;
   --bg:#f3f4f7; --panel:#ffffff; --panel2:#f7f8fa; --hover:#f0f3f8; --line:#e4e7ec; --line2:#d6dae1;
-  --ink:#131722; --ink2:#434a57; --muted:#6b7381;
+  --ink:#131722; --ink2:#434a57; --muted:#646c7a;
   --up:#e5303f; --up-a:rgba(229,48,63,.10); --up-b:rgba(229,48,63,.22);
   --dn:#0b8a74; --dn-a:rgba(11,138,116,.10); --dn-b:rgba(11,138,116,.22);
   --flat:#8a929f;
   --accent:#2962ff; --accent-a:rgba(41,98,255,.10); --accent-ink:#2962ff;
   --warn:#b26b00;
   --shadow:0 8px 28px rgba(16,24,40,.14);
+  --up-solid:#d92534; --dn-solid:#0b7f6b; --field-edge:#7a8290;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);
   font:13.5px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
-  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
+/* 數字欄位一律等寬數字（body 已設定，這裡明確寫給會自訂字型設定的元件） */
+table,td,th,.mlist,.metric,.cpill,.overview,.big,.tile,.kv,.pill,.count,.cnt,.hl,.dlt,.rs,.r2,.rev,.nhc,.chg,.px{font-variant-numeric:tabular-nums}
+/* 鍵盤焦點：所有可互動元素都有清楚的外框，立即出現 */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.tab:focus-visible,.copt:focus-visible{outline-offset:-2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 a{color:inherit;text-decoration:none}
 button,input,select{font:inherit;color:inherit}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
@@ -51,6 +76,15 @@ button,input,select{font:inherit;color:inherit}
 .top .wrap{display:flex;align-items:center;gap:14px;height:54px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:.02em;white-space:nowrap}
 .logo{width:26px;height:26px;border-radius:7px;background:var(--accent);display:grid;place-items:center;flex:none}
+.btxt{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.bname{margin:0;font:inherit;font-weight:700;font-size:16px;letter-spacing:.02em}
+.bdate{font-size:12px;font-weight:500;color:var(--ink2);letter-spacing:0}
+.bdate:empty{display:none}
+.meta .pill.date{display:none} /* 日期改在主標題下方顯示 */
+.iconbtn.threads{color:var(--ink2)}
+.iconbtn.threads .lbl-short{display:none}
+.fthreads{margin:0 0 6px;color:var(--ink2)}
+.fthreads a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:2px}
 .meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;min-width:0;overflow:hidden;white-space:nowrap}
 .pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;color:var(--ink2);white-space:nowrap}
 .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--dn)}
@@ -77,20 +111,20 @@ button,input,select{font:inherit;color:inherit}
 
 /* ---------- 產業強弱 ---------- */
 .section-h{display:flex;align-items:baseline;gap:10px;margin:18px 0 8px}
-.section-h h2{margin:0;font-size:14px;font-weight:650}
+.section-h h2{margin:0;font-size:14px;font-weight:650;white-space:nowrap;flex:none}
 .section-h .hint{font-size:12px;color:var(--muted)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-left:auto;flex:none}
-.seg button{background:var(--panel);border:0;padding:4px 10px;font-size:12px;color:var(--muted);cursor:pointer}
+.seg button{background:var(--panel);border:0;padding:4px 10px;min-height:32px;font-size:12px;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--accent-a);color:var(--accent-ink);font-weight:600}
 .tile .s2{display:block;font-size:11px;opacity:.85;margin-top:1px}
 .star{background:none;border:0;padding:0 6px 0 0;cursor:pointer;color:var(--line2);font-size:15px;line-height:1;flex:none}
 .star:hover{color:var(--warn)}
-.star.on{color:#f5b301}
+.star.on{color:var(--star)}
 .stockcell{display:flex;align-items:center;min-width:0}
 .mrow .stockcell{gap:2px}
 .mrow .star{font-size:18px;padding:4px 8px 4px 0}
 .sheet .wbtn{margin:0 18px 0;height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:600;font-size:13px;color:var(--ink)}
-.sheet .wbtn.on{color:#f5b301;border-color:#f5b30166}
+.sheet .wbtn.on{color:var(--star);border-color:var(--star-a)}
 .heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:4px}
 .tile{position:relative;border-radius:8px;padding:7px 9px;cursor:pointer;border:1px solid transparent;min-height:54px;text-align:left;background:var(--panel2);color:var(--ink)}
 .tile:hover{border-color:var(--line2)}
@@ -110,9 +144,9 @@ button,input,select{font:inherit;color:inherit}
 .filters{display:flex;gap:8px;align-items:center;padding:10px 0;flex-wrap:wrap}
 .search{position:relative;flex:0 1 260px;min-width:160px}
 .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted)}
-.search input{width:100%;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 10px 0 32px;outline:none}
-.search input:focus,.sel:focus{border-color:var(--accent)}
-.sel{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 8px;outline:none;cursor:pointer;color:var(--ink2)}
+.search input{width:100%;height:32px;border-radius:8px;border:1px solid var(--field-edge);background:var(--panel);padding:0 10px 0 32px;outline:none}
+.search input:focus-visible,.sel:focus-visible{outline:2px solid var(--accent-ink);outline-offset:1px}
+.sel{height:32px;border-radius:8px;border:1px solid var(--field-edge);background:var(--panel);padding:0 8px;outline:none;cursor:pointer;color:var(--ink2)}
 .count{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
 .clear{background:none;border:0;color:var(--accent-ink);cursor:pointer;font-size:12.5px;padding:0 4px;display:none}
 .clear.show{display:inline}
@@ -130,15 +164,15 @@ table{border-collapse:separate;border-spacing:0;width:100%}
 .hrow[hidden]{display:none}
 .hbar{flex:1;min-width:0;overflow-x:scroll;overflow-y:hidden;height:14px;scrollbar-width:auto;scrollbar-color:var(--muted) var(--panel2);border-radius:7px;background:var(--panel2)}
 .hbar > div{height:1px}
-.hbtn{height:24px;min-width:34px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink2);font-size:13px;line-height:1}
+.hbtn{height:32px;min-width:36px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink2);font-size:13px;line-height:1}
 .hbtn:hover:not(:disabled){background:var(--hover);color:var(--ink)}
-.hbtn:disabled{opacity:.35;cursor:default}
-.hrow .hint{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.hbtn:disabled{cursor:not-allowed;color:var(--line2);background:var(--panel2);border-color:var(--line)}
+.hrow .hint{font-size:12px;color:var(--ink2);white-space:nowrap}
 /* 條件面板、欄位選擇 */
-.tbtn{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 10px;cursor:pointer;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tbtn{height:32px;border-radius:8px;border:1px solid var(--field-edge);background:var(--panel);padding:0 10px;cursor:pointer;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .tbtn:hover{background:var(--hover);color:var(--ink)}
 .tbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent-ink)}
-.cbadge{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;text-align:center;padding:0 5px}
+.cbadge{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--accent);color:var(--on-solid);font-size:11px;text-align:center;padding:0 5px}
 .cpanel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 14px 10px;margin:0 0 12px}
 .cpanel[hidden]{display:none}
 .cgrp{display:grid;grid-template-columns:52px 1fr;column-gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -152,7 +186,7 @@ table{border-collapse:separate;border-spacing:0;width:100%}
 .copt.on{background:var(--accent-a);border-color:var(--accent);color:var(--accent-ink);font-weight:650}
 .cfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px}
 .cact{height:30px;padding:0 12px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:12.5px}
-.cact:disabled{opacity:.4;cursor:default}
+.cact:disabled{cursor:not-allowed;color:var(--line2);background:var(--panel);border-color:var(--line)}
 .cnote{font-size:11.5px}
 .cmine{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding-top:10px;font-size:12px}
 .mchip{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
@@ -162,9 +196,9 @@ table{border-collapse:separate;border-spacing:0;width:100%}
 .colgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 12px;padding:8px 0;font-size:12.5px}
 .colgrid label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .nhc,.rev{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.15}
-.nhc small,.rev small{font-size:10.5px;color:var(--muted);font-weight:500}
+.nhc small,.rev small{font-size:11px;color:var(--muted);font-weight:500}
 .rev b,.nhc b{font-weight:650;font-size:13px}
-.s1b{display:inline-block;font-size:10px;font-weight:700;padding:0 4px;border-radius:3px;background:var(--up);color:#fff;margin-left:4px;line-height:14px}
+.s1b{display:inline-block;font-size:11px;font-weight:700;padding:0 4px;border-radius:3px;background:var(--up-solid);color:var(--on-solid);margin-left:4px;line-height:14px}
 .dlt{display:inline-block;min-width:44px;text-align:right;font-weight:600;font-size:12.5px}
 .dlt.big{font-weight:750}
 .kv .d{display:block;font-size:11px;font-weight:550;margin-top:1px;color:var(--muted)}
@@ -205,7 +239,7 @@ tbody tr:hover td.stock{background:var(--hover)}
 .r2 b{font-weight:550;font-size:12.5px;width:34px;text-align:right}
 .hl{display:inline-block;min-width:56px;text-align:center;border-radius:5px;padding:2px 6px;font-size:12px;font-weight:600}
 .hl.p{background:var(--up-a);color:var(--up)} .hl.n{background:var(--dn-a);color:var(--dn)}
-.hl.p.x{background:var(--up);color:#fff} .hl.n.x{background:var(--dn);color:#fff}
+.hl.p.x{background:var(--up-solid);color:var(--on-solid)} .hl.n.x{background:var(--dn-solid);color:var(--on-solid)}
 .warn{color:var(--warn);font-size:11px;margin-left:4px;cursor:help}
 svg.spark{display:block}
 .empty{padding:56px 16px;text-align:center;color:var(--muted)}
@@ -222,14 +256,14 @@ svg.spark{display:block}
 .mrow:active{background:var(--hover)}
 .mrow .sname b{font-size:15px}
 .mrow .metric{text-align:right;font-weight:650;font-size:14px}
-.mrow .metric small{display:block;font-size:10.5px;color:var(--muted);font-weight:500}
+.mrow .metric small{display:block;font-size:11px;color:var(--muted);font-weight:500}
 .cbox{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-.cpill{display:inline-block;min-width:72px;text-align:center;border-radius:6px;padding:4px 0;font-weight:650;font-size:13px;color:#fff;background:var(--flat)}
-.cpill.up{background:var(--up)} .cpill.dn{background:var(--dn)}
+.cpill{display:inline-block;min-width:72px;text-align:center;border-radius:6px;padding:4px 0;font-weight:650;font-size:13px;color:var(--on-solid);background:var(--flat-solid)}
+.cpill.up{background:var(--up-solid)} .cpill.dn{background:var(--dn-solid)}
 .cbox .p{font-size:11.5px;color:var(--ink2)}
 
 /* ---------- 詳情面板 ---------- */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;opacity:0;pointer-events:none;transition:opacity .18s}
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:60;opacity:0;pointer-events:none;transition:opacity .18s}
 .scrim.show{opacity:1;pointer-events:auto}
 .sheet{position:fixed;z-index:61;background:var(--panel);box-shadow:var(--shadow);transition:transform .22s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
 @media (min-width: 761px){ .sheet{top:0;right:0;bottom:0;width:420px;border-left:1px solid var(--line);transform:translateX(100%)} .sheet.show{transform:none} }
@@ -249,7 +283,7 @@ svg.spark{display:block}
 .kv.four b{font-size:14.5px}
 .sheet .links{display:flex;gap:8px;padding:6px 18px 22px}
 .sheet .links a{flex:1;text-align:center;height:38px;line-height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);font-weight:600;font-size:13px}
-.sheet .links a.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.sheet .links a.pri{background:var(--accent);border-color:var(--accent);color:var(--on-solid)}
 .sheet .note{margin:0 18px 18px;font-size:12px;color:var(--muted);line-height:1.6}
 
 /* ---------- 說明 / 頁尾 ---------- */
@@ -263,7 +297,15 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
 @media (max-width: 760px){
   .wrap{padding:0 14px}
   .top .wrap{height:50px;gap:10px}
-  .brand{font-size:15px}
+  .brand{font-size:15px;gap:8px}
+  .bname{font-size:15px}
+  .bdate{font-size:11px}
+  .iconbtn.threads .lbl-threads{display:none}
+  .iconbtn.threads .lbl-short{display:inline}
+  .iconbtn.threads svg{display:none}
+  .top .wrap{gap:6px}
+  .iconbtn{padding:0 8px}
+  .mhead{padding-top:0;padding-bottom:0}
   .meta .pill.cnt,.meta .pill.ver{display:none}
   .lbl-help{display:none}
   .dfull{display:none} .dshort{display:inline}
@@ -276,14 +318,22 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   .toolbar{position:static;margin-top:8px}
   .filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
   .search{grid-column:1 / -1;flex:none;min-width:0}
-  .search input{height:36px;font-size:15px}
-  .filters .sel{width:100%;min-width:0;height:34px;padding:0 4px}
+  .search input{font-size:16px}
+  .filters .sel{width:100%;min-width:0;padding:0 4px}
   .clear{grid-column:1 / -1;justify-self:start}
   .count{grid-column:1 / -1;margin:0;justify-self:start}
-  .tbtn{width:100%;justify-content:center;height:34px}
+  .tbtn{width:100%;justify-content:center;height:44px}
+  .search input{height:44px}
+  .filters .sel{height:44px}
+  .tab{min-height:44px}
+  .seg button{min-height:44px;padding:0 14px}
+  .cact{height:44px}
+  .mchip button{min-height:44px}
+  .mhead{min-height:44px}
+  .mhead button,.mhead select{min-height:44px}
   #colbtn,#colbox{display:none}
   .ct{min-width:0;width:100%}
-  .copt{height:34px;min-width:52px}
+  .copt{height:44px;min-width:52px}
   .cgrp{grid-template-columns:1fr}
   .citems{grid-template-columns:1fr}
   .grid{display:none}
@@ -294,6 +344,16 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   .help{grid-template-columns:1fr}
   .help dd{margin-bottom:6px}
 }
+/* 觸控裝置（平板）：篩選控制項至少 44px 高 */
+@media (max-width: 400px){ .bnote{display:none} }
+@media (max-width: 480px){ .meta{display:none} } /* 手機頁首放不下版本膠囊，原本會被切一半 */
+@media (pointer: coarse){
+  .search input,.sel,.tbtn,.cact{min-height:44px}
+  .copt,.tab{min-height:44px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important;scroll-behavior:auto !important}
+}
 </style>
 </head>
 <body>
@@ -301,10 +361,11 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   <div class="wrap">
     <div class="brand">
       <span class="logo"><svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><path d="M5 23l7-8 5 4 9-11" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-      <span>台股 RS 強勢股雷達</span>
+      <span class="btxt"><h1 class="bname">台股 RS 強勢股雷達</h1><span class="bdate num" id="dataDate" aria-live="polite"></span></span>
     </div>
     <div class="meta" id="meta"></div>
     <div class="spacer"></div>
+    <a class="iconbtn threads" id="threadsLink" href="https://www.threads.com/@azaleacross?hl=zh-tw" target="_blank" rel="noopener noreferrer" aria-label="Threads 交流（另開新視窗）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg><span class="lbl-threads">Threads 交流</span><span class="lbl-short">Threads</span></a>
     <button class="iconbtn" id="helpBtn" aria-label="指標說明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg><span class="lbl-help">說明</span></button>
     <button class="iconbtn" id="themeBtn" aria-label="切換深色／淺色"><svg id="themeIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"></svg></button>
   </div>
@@ -320,7 +381,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   <div class="toolbar" id="toolbar">
     <div class="tabs" id="tabs" role="tablist"></div>
     <div class="filters">
-      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="代號或名稱" autocomplete="off" inputmode="search"></label>
       <select class="sel" id="mkt" aria-label="市場"><option value="">全部市場</option><option value="市">上市</option><option value="櫃">上櫃</option></select>
       <select class="sel" id="ind" aria-label="產業"><option value="">全部產業</option></select>
@@ -361,7 +422,8 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   <div class="sentinel" id="sentinel"></div>
 
   <footer>
-    本站僅整理公開市場資料計算之客觀指標，不構成任何投資建議或買賣推薦，投資請自行判斷並承擔風險。<br>
+    <p class="fthreads">每週強勢產業與 RS 觀察、功能許願 → <a href="https://www.threads.com/@azaleacross?hl=zh-tw" target="_blank" rel="noopener noreferrer">Threads（@azaleacross）</a></p>
+    本站僅整理公開市場資料計算之客觀指標，不提供個股買賣建議，不構成投資建議；作者可能持有頁面上出現的股票。投資請自行判斷並承擔風險。<br>
     資料來源：臺灣證券交易所、證券櫃檯買賣中心、Yahoo Finance。每個交易日收盤後更新。
   </footer>
 </main>
@@ -398,13 +460,13 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
      d: "R² 60 ≥ 0.8 且 R² 120 ≥ 0.5：漲得又直又穩，回檔小"},
     {k: "weak",  t: "弱勢股",     f: r => r.rs_s <= 10 && r.rs_q <= 20, s: "rs_s", dir: "asc",
      d: "短 RS ≤ 10 且季 RS ≤ 20：短期與中期都在全市場最弱的一群"},
-    {k: "s1sig", t: "S1 今天的訊號", f: r => r.hl >= 250 && r.rev_ok === true && r.amt >= 1, s: "rev_yoy",
-     d: "收盤創 250 日新高＋S1 營收條件（最新可用月營收年增 > 30% 且是 12 個月新高）＋20 日均額 ≥ 1 億。近似 S1 的進場條件，沒算上市日數與處置股，也不代表策略一定會買"},
-    {k: "s1watch", t: "S1 觀察清單", f: r => r.nh_days != null && r.nh_days <= 19 && r.p_rs_s != null && r.p_rs_s >= 0.7, s: "rs_s",
+    {k: "s1sig", t: "今日新高＋營收成長", f: r => r.hl >= 250 && r.rev_ok === true && r.amt >= 1, s: "rev_yoy",
+     d: "收盤創 250 日新高、最新可用月營收年增 > 30% 且為 12 個月新高、20 日均額 ≥ 1 億"},
+    {k: "s1watch", t: "近期新高＋短線強勢", f: r => r.nh_days != null && r.nh_days <= 19 && r.p_rs_s != null && r.p_rs_s >= 0.7, s: "rs_s",
      d: "近 20 個交易日內曾創 250 日新高，而且短 RS 在「均額 ≥ 0.5 億、收盤 ≥ 10 元」的股票裡排前 30%"},
-    {k: "s1near", t: "差一步", f: r => r.rev_ok === true && r.nh_days != null && r.nh_days >= 1 && r.nh_days <= 19
+    {k: "s1near", t: "營收成長、接近新高", f: r => r.rev_ok === true && r.nh_days != null && r.nh_days >= 1 && r.nh_days <= 19
        && r.dist_hi != null && r.dist_hi >= -5 && r.amt >= 1, s: "dist_hi",
-     d: "營收已符合 S1，近 20 天創過 250 日新高但今天沒有，離一年高點 5% 以內、均額 ≥ 1 億：只差股價再創新高"},
+     d: "最新可用月營收年增 > 30% 且為 12 個月新高、近 20 個交易日內曾創 250 日新高但今天沒有、距一年高點 5% 以內、20 日均額 ≥ 1 億"},
   ];
   const TABMAP = Object.fromEntries(TABS.map(t => [t.k, t]));
 
@@ -420,7 +482,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
     {k: "hl",     t: "創新高／低", td: r => `<td>${hlTxt(r.hl)}</td>`},
     {k: "dist_hi", t: "距一年高點", td: r => `<td>${distTxt(r.dist_hi)}</td>`},
     {k: "nh20",   t: "近20天創高", lt: "近 20 天創 250 日新高（次數、最近一次）", td: r => `<td>${nhTxt(r)}</td>`},
-    {k: "rev_yoy", t: "營收年增", lt: "營收年增（S1 營收條件）", td: r => `<td>${revTxt(r)}</td>`},
+    {k: "rev_yoy", t: "營收年增", lt: "營收年增（含營收條件標記）", td: r => `<td>${revTxt(r)}</td>`},
     {k: "rs_s",   t: "短RS", g: "rs", td: r => `<td>${rsTxt(r.rs_s)}</td>`},
     {k: "rs_q",   t: "季RS", g: "rs", td: r => `<td>${rsTxt(r.rs_q)}</td>`},
     {k: "rs_y",   t: "年RS", g: "rs", td: r => `<td>${rsTxt(r.rs_y)}</td>`},
@@ -432,7 +494,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   // CSV：不管欄位怎麼選，一律輸出全部欄位
   const CSV_COLS = [["code", "代號"], ["name", "名稱"], ["mkt", "市場"], ["ind", "產業"], ["close", "收盤"], ["chg", "漲跌幅%"],
     ["amt", "20日均額(億)"], ["hl", "創新高低(日)"], ["dist_hi", "距一年高點%"], ["nh_days", "距上次創250日新高(交易日)"], ["nh20", "近20天創250日新高次數"],
-    ["rev_ym", "營收月份"], ["rev_yoy", "營收年增%"], ["rev_hi12", "營收12個月新高"], ["rev_ok", "S1營收條件"],
+    ["rev_ym", "營收月份"], ["rev_yoy", "營收年增%"], ["rev_hi12", "營收12個月新高"], ["rev_ok", "營收條件(年增>30%且12個月新高)"],
     ["rs_s", "短RS"], ["rs_q", "季RS"], ["rs_y", "年RS"], ["p_rs_s", "短RS範圍內百分位"], ["p_rs_q", "季RS範圍內百分位"],
     ["ds1", "短RS1日變化"], ["ds5", "短RS5日變化"], ["r2_10", "R²10"], ["r2_20", "R²20"], ["r2_60", "R²60"], ["r2_120", "R²120"]]
     .map(([k, t]) => ({t, v: r => r[k]}));
@@ -463,7 +525,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   }
 
   // ---------- 使用統計（GoatCounter：免費、不用 cookie、不追蹤個人）。GC_CODE 空白就完全不載入 ----------
-  const GC_CODE = "azaleacross";
+  const GC_CODE = "";
   function track(name){ try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({path: name, title: name, event: true}); } catch (e) {} }
   if (GC_CODE) {
     const sc = document.createElement("script");
@@ -534,7 +596,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   const nhTxt = r => r.nh20 == null && r.nh_days == null ? `<span class="mut">–</span>`
     : `<span class="nhc" title="最近一次創 250 日新高：${nhAgo(r)}"><b class="${r.nh20 ? "up" : "mut"}">${r.nh20 ?? "–"} 次</b><small>${nhAgo(r)}</small></span>`;
   const revTxt = r => r.rev_yoy == null ? `<span class="mut">–</span>`
-    : `<span class="rev" title="${esc(r.rev_ym || "")} 營收年增 ${sgn(r.rev_yoy)}${r.rev_yoy}%${r.rev_hi12 ? "，12 個月新高" : ""}${r.rev_ok ? "，符合 S1 營收條件" : ""}"><b class="${r.rev_yoy > 0 ? "up" : r.rev_yoy < 0 ? "dn" : ""}">${sgn(r.rev_yoy)}${Math.abs(r.rev_yoy) >= 1000 ? Math.round(r.rev_yoy).toLocaleString() : r.rev_yoy.toFixed(0)}%${r.rev_ok ? '<span class="s1b">S1</span>' : ""}</b><small>${r.rev_ym ? +r.rev_ym.slice(5) + " 月" : ""}${r.rev_hi12 ? "・12 月高" : ""}</small></span>`;
+    : `<span class="rev" title="${esc(r.rev_ym || "")} 營收年增 ${sgn(r.rev_yoy)}${r.rev_yoy}%${r.rev_hi12 ? "，12 個月新高" : ""}${r.rev_ok ? "，符合營收條件（年增 > 30% 且 12 個月新高）" : ""}"><b class="${r.rev_yoy > 0 ? "up" : r.rev_yoy < 0 ? "dn" : ""}">${sgn(r.rev_yoy)}${Math.abs(r.rev_yoy) >= 1000 ? Math.round(r.rev_yoy).toLocaleString() : r.rev_yoy.toFixed(0)}%${r.rev_ok ? '<span class="s1b">營收</span>' : ""}</b><small>${r.rev_ym ? +r.rev_ym.slice(5) + " 月" : ""}${r.rev_hi12 ? "・12 月高" : ""}</small></span>`;
 
   // ---------- 市場概況 ----------
   function renderOverview(){
@@ -730,7 +792,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
         <dt>均額</dt><dd>近 20 日平均成交金額。</dd>
         <dt>距一年高點</dt><dd>收盤（還原）距近 250 個交易日最高收盤的百分比，0 代表今天就是最高。</dd>
         <dt>近 20 天創高</dt><dd>近 20 個交易日內收盤創 250 日新高的次數，下面一行是最近一次是幾個交易日前（250 天內沒有就寫沒有）。</dd>
-        <dt>營收年增</dt><dd>最新一個可用的月營收年增率。可用日 = 次月 10 日與公司公布日取晚的那天，只用當天收盤前已經可用的。標「12 月高」是近 12 個月最高；紅色「S1」= 年增 &gt; 30% 而且是 12 個月新高（S1 營收條件）。</dd>
+        <dt>營收年增</dt><dd>最新一個可用的月營收年增率。可用日 = 次月 10 日與公司公布日取晚的那天，只用當天收盤前已經可用的。標「12 月高」是近 12 個月最高；紅色「營收」標籤 = 年增 &gt; 30% 而且是 12 個月新高（營收條件）。</dd>
         <dt>條件</dt><dd>「條件」按鈕打開篩選面板：新高、RS、R²、營收，每個條件都要同時符合。「在範圍內前 X%」只在 20 日均額 ≥ 0.5 億且收盤 ≥ 10 元的股票裡排。條件會寫進網址，可以加書籤；也可以「存成我的清單」放在分頁列（只存在這台裝置）。「下載 CSV」下載目前篩出的清單。</dd>
         <dt>產業強弱</dt><dd>「強度」：產業內個股短 RS 的中位數，50 是全市場中間值，越紅越強、越綠越弱。「轉強」：產業內個股短 RS 5 日變化的中位數，看哪些族群這週正在變強或變弱。右上角數字是該產業檔數。</dd>
         <dt>★ 自選</dt><dd>點股票名稱左邊的星號加入自選，存在這台裝置的瀏覽器裡，換手機或電腦要重新標。</dd>
@@ -785,7 +847,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   $("heat").addEventListener("click", e => {
     const t = e.target.closest(".tile"); if (!t) return;
     st.ind = st.ind === t.dataset.ind ? "" : t.dataset.ind; $("ind").value = st.ind; apply();
-    $("toolbar").scrollIntoView({behavior: "smooth", block: "start"});
+    $("toolbar").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
   });
   let qt;
   $("q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value; apply(); }, 120); });
@@ -841,6 +903,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
     .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(d => {
       DATA = d;
+      $("dataDate").innerHTML = `資料日期：${esc(d.date)}<span class="bnote">（收盤後更新）</span>`;
       ALL = d.rows.map(a => { const o = {}; d.fields.forEach((k, i) => o[k] = a[i]); return o; });
       const v = (d.stats || {}).verify;
       $("meta").innerHTML = `<span class="pill date num"><span class="dfull">${d.date}</span><span class="dshort">${d.date.slice(5).replace("-", "/")}</span></span>`
@@ -858,5 +921,6 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
     .catch(err => { $("overview").innerHTML = `<div class="card" style="grid-column:1/-1">資料載入失敗，請稍後重新整理（${esc(err.message)}）</div>`; });
 })();
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "755e72150c5b4dbc91fb0d140d6837e5"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -28,7 +28,7 @@
     {g: "營收", items: [
       {k: "yy", t: "營收年增 >", opts: [0, 20, 30, 50], lab: v => `${v}%`, test: (r, v) => has(r.rev_yoy) && r.rev_yoy > v},
       {k: "rh", t: "營收創 12 個月新高", opts: [1], lab: () => "是", test: r => r.rev_hi12 === true},
-      {k: "ro", t: "S1 營收條件", opts: [1], lab: () => "符合", test: r => r.rev_ok === true,
+      {k: "ro", t: "營收條件", opts: [1], lab: () => "符合", test: r => r.rev_ok === true,
        d: "最新可用月營收年增 > 30% 且是 12 個月新高；可用日 = max（次月 10 日, 公布日）"},
     ]},
   ];
