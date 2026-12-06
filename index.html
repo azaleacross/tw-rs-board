@@ -449,9 +449,9 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
     {k: "all",   t: "全部",       f: () => true},
     {k: "watch", t: "★ 自選",     f: r => WATCH.has(r.code), d: "你標了星號的股票（只存在這台裝置的瀏覽器裡）"},
     {k: "lead",  t: "三 RS 皆強", f: r => r.rs_s >= 80 && r.rs_q >= 80 && r.rs_y >= 80, s: "rs_y",
-     d: "短、季、年 RS 都 ≥ 80：長短期都站在前 20% 的領漲股"},
+     d: "短、季、年 RS 都 ≥ 80：長短期漲幅都排在全市場前 20%"},
     {k: "turn",  t: "短線轉強",   f: r => r.rs_s >= 85 && r.rs_y != null && r.rs_y < 60, s: "rs_s",
-     d: "短 RS ≥ 85 但年 RS < 60：過去一年不強、最近突然變強，可能是新題材的起點"},
+     d: "短 RS ≥ 85 但年 RS < 60：過去一年漲幅不突出、最近 20 日排名靠前"},
     {k: "jump",  t: "RS 急升",    f: r => r.ds5 >= 40 && r.rs_s >= 80, s: "ds5",
      d: "短 RS 5 個交易日內上升 ≥ 40，且目前 ≥ 80：這週才剛開始變強的股票"},
     {k: "burst", t: "短 RS ≥ 90", f: r => r.rs_s >= 90, s: "rs_s", d: "最近 20 日漲勢在全市場前 10%"},
@@ -591,7 +591,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
   const nhTxt = r => r.nh20 == null && r.nh_days == null ? `<span class="mut">–</span>`
     : `<span class="nhc" title="最近一次創 250 日新高：${nhAgo(r)}"><b class="${r.nh20 ? "up" : "mut"}">${r.nh20 ?? "–"} 次</b><small>${nhAgo(r)}</small></span>`;
   const revTxt = r => r.rev_yoy == null ? `<span class="mut">–</span>`
-    : `<span class="rev" title="${esc(r.rev_ym || "")} 營收年增 ${sgn(r.rev_yoy)}${r.rev_yoy}%${r.rev_hi12 ? "，12 個月新高" : ""}${r.rev_ok ? "，符合營收條件（年增 > 30% 且 12 個月新高）" : ""}"><b class="${r.rev_yoy > 0 ? "up" : r.rev_yoy < 0 ? "dn" : ""}">${sgn(r.rev_yoy)}${Math.abs(r.rev_yoy) >= 1000 ? Math.round(r.rev_yoy).toLocaleString() : r.rev_yoy.toFixed(0)}%${r.rev_ok ? '<span class="s1b">營收</span>' : ""}</b><small>${r.rev_ym ? +r.rev_ym.slice(5) + " 月" : ""}${r.rev_hi12 ? "・12 月高" : ""}</small></span>`;
+    : `<span class="rev" title="${esc(r.rev_ym || "")} 營收年增 ${sgn(r.rev_yoy)}${r.rev_yoy}%${r.rev_hi12 ? "，12 個月新高" : ""}${r.rev_ok ? "，年增 > 30% 且 12 個月新高" : ""}"><b class="${r.rev_yoy > 0 ? "up" : r.rev_yoy < 0 ? "dn" : ""}">${sgn(r.rev_yoy)}${Math.abs(r.rev_yoy) >= 1000 ? Math.round(r.rev_yoy).toLocaleString() : r.rev_yoy.toFixed(0)}%${r.rev_ok ? '<span class="s1b">營收</span>' : ""}</b><small>${r.rev_ym ? +r.rev_ym.slice(5) + " 月" : ""}${r.rev_hi12 ? "・12 月高" : ""}</small></span>`;
 
   // ---------- 市場概況 ----------
   function renderOverview(){
@@ -779,7 +779,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
         <button class="iconbtn close" id="closeSheet" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <dl class="help">
         <dt>短 RS</dt><dd>0.4×5日 + 0.2×10日 + 0.2×15日 + 0.2×20日漲幅，在全體上市櫃普通股中的百分位（99 最強）。結構比照 IBD 年 RS，把時間縮短到 20 日，反應最快。</dd>
-        <dt>RS 變化</dt><dd>今天的 RS 減掉 1 個或 5 個交易日前的 RS。▲15 代表排名往前進了 15 個百分位。5 日變化比 1 日穩定，較適合找剛轉強的股票。</dd>
+        <dt>RS 變化</dt><dd>今天的 RS 減掉 1 個或 5 個交易日前的 RS。▲15 代表排名往前進了 15 個百分位。5 日變化比 1 日穩定，較不受單日波動影響。</dd>
         <dt>季 RS</dt><dd>近 63 個交易日（約一季）漲幅的全市場百分位。</dd>
         <dt>年 RS</dt><dd>《超級績效》引用的 IBD 相對強度：0.4×近一季 + 0.2×近兩季 + 0.2×近三季 + 0.2×近四季漲幅的全市場百分位。</dd>
         <dt>R²</dt><dd>對數收盤價對時間做線性回歸的 R²，代表走勢有多「直」。乘上斜率正負號：+0.9 是很順的上漲、−0.9 是很順的下跌、接近 0 是盤整或亂跳。</dd>
@@ -787,7 +787,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
         <dt>均額</dt><dd>近 20 日平均成交金額。</dd>
         <dt>距一年高點</dt><dd>收盤（還原）距近 250 個交易日最高收盤的百分比，0 代表今天就是最高。</dd>
         <dt>近 20 天創高</dt><dd>近 20 個交易日內收盤創 250 日新高的次數，下面一行是最近一次是幾個交易日前（250 天內沒有就寫沒有）。</dd>
-        <dt>營收年增</dt><dd>最新一個可用的月營收年增率。可用日 = 次月 10 日與公司公布日取晚的那天，只用當天收盤前已經可用的。標「12 月高」是近 12 個月最高；紅色「營收」標籤 = 年增 &gt; 30% 而且是 12 個月新高（營收條件）。</dd>
+        <dt>營收年增</dt><dd>最新一個可用的月營收年增率。可用日 = 次月 10 日與公司公布日取晚的那天，只用當天收盤前已經可用的。標「12 月高」是近 12 個月最高；紅色「營收」標籤 = 年增 &gt; 30% 而且是 12 個月新高。篩選面板裡的「營收條件」指的就是這個標籤。</dd>
         <dt>條件</dt><dd>「條件」按鈕打開篩選面板：新高、RS、R²、營收，每個條件都要同時符合。「在範圍內前 X%」只在 20 日均額 ≥ 0.5 億且收盤 ≥ 10 元的股票裡排。條件會寫進網址，可以加書籤；也可以「存成我的清單」放在分頁列（只存在這台裝置）。「下載 CSV」下載目前篩出的清單。</dd>
         <dt>產業強弱</dt><dd>「強度」：產業內個股短 RS 的中位數，50 是全市場中間值，越紅越強、越綠越弱。「轉強」：產業內個股短 RS 5 日變化的中位數，看哪些族群這週正在變強或變弱。右上角數字是該產業檔數。</dd>
         <dt>★ 自選</dt><dd>點股票名稱左邊的星號加入自選，存在這台裝置的瀏覽器裡，換手機或電腦要重新標。</dd>
