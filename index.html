@@ -460,16 +460,9 @@ footer{color:var(--muted);font-size:12px;line-height:1.8;padding:8px 0 48px;bord
      d: "R² 60 ≥ 0.8 且 R² 120 ≥ 0.5：漲得又直又穩，回檔小"},
     {k: "weak",  t: "弱勢股",     f: r => r.rs_s <= 10 && r.rs_q <= 20, s: "rs_s", dir: "asc",
      d: "短 RS ≤ 10 且季 RS ≤ 20：短期與中期都在全市場最弱的一群"},
-    {k: "s1sig", hide: true, t: "今日新高＋營收成長", f: r => r.hl >= 250 && r.rev_ok === true && r.amt >= 1, s: "rev_yoy",
-     d: "收盤創 250 日新高、最新可用月營收年增 > 30% 且為 12 個月新高、20 日均額 ≥ 1 億"},
-    {k: "s1watch", hide: true, t: "近期新高＋短線強勢", f: r => r.nh_days != null && r.nh_days <= 19 && r.p_rs_s != null && r.p_rs_s >= 0.7, s: "rs_s",
-     d: "近 20 個交易日內曾創 250 日新高，而且短 RS 在「均額 ≥ 0.5 億、收盤 ≥ 10 元」的股票裡排前 30%"},
-    {k: "s1near", hide: true, t: "營收成長、接近新高", f: r => r.rev_ok === true && r.nh_days != null && r.nh_days >= 1 && r.nh_days <= 19
-       && r.dist_hi != null && r.dist_hi >= -5 && r.amt >= 1, s: "dist_hi",
-     d: "最新可用月營收年增 > 30% 且為 12 個月新高、近 20 個交易日內曾創 250 日新高但今天沒有、距一年高點 5% 以內、20 日均額 ≥ 1 億"},
   ];
   const TABMAP = Object.fromEntries(TABS.map(t => [t.k, t]));
-  // hide: true 的分頁不在公開版顯示（分頁列、說明、網址都進不去）；代號保留給工作台測試
+  // 標了 hide: true 的分頁不會顯示（分頁列、說明、網址都進不去）
   const SHOWN = TABS.filter(t => !t.hide);
 
   // ---------- 表格欄位 ----------
